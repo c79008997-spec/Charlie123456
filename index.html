@@ -1,0 +1,444 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CHARLIE ARCADE</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #080c1c;
+  color: white;
+  font-family: Arial, sans-serif;
+  text-align: center;
+}
+
+header {
+  padding: 35px 15px;
+  background: linear-gradient(120deg,#26145c,#101e50);
+}
+
+header h1 {
+  font-size: 42px;
+  color: #a78bfa;
+  margin: 0;
+}
+
+header p {
+  color: #cbd5ff;
+}
+
+h2 {
+  color: #a78bfa;
+}
+
+.games {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+  gap: 20px;
+  max-width: 1100px;
+  margin: auto;
+  padding: 25px;
+}
+
+.card {
+  background: #182344;
+  padding: 25px;
+  border-radius: 18px;
+  border: 1px solid #384778;
+}
+
+.card .emoji {
+  font-size: 55px;
+}
+
+.card p {
+  color: #c5cce5;
+  min-height: 40px;
+}
+
+button {
+  background: #7955ff;
+  color: white;
+  border: none;
+  border-radius: 12px;
+  padding: 13px 22px;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+  margin: 5px;
+}
+
+button:hover {
+  background: #a18aff;
+}
+
+#game {
+  display: none;
+  max-width: 800px;
+  margin: auto;
+  padding: 25px;
+}
+
+#content {
+  background: #182344;
+  padding: 30px;
+  border-radius: 20px;
+  min-height: 250px;
+}
+
+input {
+  padding: 13px;
+  border-radius: 10px;
+  border: 2px solid #7955ff;
+  font-size: 18px;
+  width: 150px;
+  text-align: center;
+}
+
+.result {
+  color: #4adeb0;
+  font-size: 21px;
+  font-weight: bold;
+}
+
+footer {
+  padding: 25px;
+  color: #8994b9;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>🎮 CHARLIE ARCADE</h1>
+<p>WELCOME TO YOUR GAMING WORLD</p>
+</header>
+
+<div class="games" id="menu">
+
+<div class="card">
+<div class="emoji">🔢</div>
+<h2>Number Guess</h2>
+<p>Find the secret number!</p>
+<button onclick="guessGame()">PLAY NOW</button>
+</div>
+
+<div class="card">
+<div class="emoji">🧠</div>
+<h2>Quick Maths</h2>
+<p>Test your brain!</p>
+<button onclick="mathGame()">PLAY NOW</button>
+</div>
+
+<div class="card">
+<div class="emoji">👆</div>
+<h2>Super Clicker</h2>
+<p>Get the biggest score!</p>
+<button onclick="clickGame()">PLAY NOW</button>
+</div>
+
+<div class="card">
+<div class="emoji">🏎️</div>
+<h2>Speed Challenge</h2>
+<p>Test your reaction speed!</p>
+<button onclick="speedGame()">PLAY NOW</button>
+</div>
+
+<div class="card">
+<div class="emoji">🎯</div>
+<h2>Target Game</h2>
+<p>Hit the target!</p>
+<button onclick="targetGame()">PLAY NOW</button>
+</div>
+
+<div class="card">
+<div class="emoji">🪨</div>
+<h2>Rock Paper Scissors</h2>
+<p>Can you beat the computer?</p>
+<button onclick="rpsGame()">PLAY NOW</button>
+</div>
+
+</div>
+
+<div id="game">
+<h1 id="gameTitle"></h1>
+<div id="content"></div>
+<br>
+<button onclick="home()">🏠 BACK TO ARCADE</button>
+</div>
+
+<footer>
+<p>CHARLIE ARCADE © 2026</p>
+<p>Made for gamers 🎮</p>
+</footer>
+
+<script>
+
+const menu = document.getElementById("menu");
+const game = document.getElementById("game");
+const content = document.getElementById("content");
+const gameTitle = document.getElementById("gameTitle");
+
+function openGame(name) {
+  menu.style.display = "none";
+  game.style.display = "block";
+  gameTitle.innerText = name;
+  window.scrollTo(0,0);
+}
+
+function home() {
+  game.style.display = "none";
+  menu.style.display = "grid";
+}
+
+// NUMBER GUESS
+
+let secret;
+let attempts;
+
+function guessGame() {
+  openGame("🔢 NUMBER GUESS");
+
+  secret = Math.floor(Math.random()*100)+1;
+  attempts = 0;
+
+  content.innerHTML = `
+  <h2>Guess a number from 1 to 100!</h2>
+  <input id="guess" type="number" placeholder="Number">
+  <button onclick="checkGuess()">GUESS</button>
+  <p class="result" id="result">GOOD LUCK!</p>
+  <p id="attempts">Attempts: 0</p>
+  <button onclick="guessGame()">RESTART</button>
+  `;
+}
+
+function checkGuess() {
+  let n = Number(document.getElementById("guess").value);
+  let result = document.getElementById("result");
+
+  if(!Number.isInteger(n)||n<1||n>100) {
+    result.innerText = "Enter a number from 1 to 100!";
+    return;
+  }
+
+  attempts++;
+
+  if(n===secret) {
+    result.innerText = "🎉 YOU WIN!";
+  } else if(n<secret) {
+    result.innerText = "⬆️ TOO LOW!";
+  } else {
+    result.innerText = "⬇️ TOO HIGH!";
+  }
+
+  document.getElementById("attempts").innerText =
+    "Attempts: "+attempts;
+}
+
+// QUICK MATHS
+
+let answer;
+let mathScore = 0;
+
+function mathGame() {
+  openGame("🧠 QUICK MATHS");
+  mathScore = 0;
+  newMath();
+}
+
+function newMath() {
+  let a = Math.floor(Math.random()*20)+1;
+  let b = Math.floor(Math.random()*20)+1;
+  answer = a+b;
+
+  content.innerHTML = `
+  <h2>${a} + ${b} = ?</h2>
+  <input id="math" type="number">
+  <button onclick="checkMath()">SUBMIT</button>
+  <p class="result" id="result">Score: ${mathScore}</p>
+  `;
+}
+
+function checkMath() {
+  let n = document.getElementById("math").value;
+
+  if(n==="") return;
+
+  if(Number(n)===answer) {
+    mathScore++;
+    newMath();
+    document.getElementById("result").innerText =
+      "CORRECT! Score: "+mathScore;
+  } else {
+    document.getElementById("result").innerText =
+      "WRONG! TRY AGAIN!";
+  }
+}
+
+// SUPER CLICKER
+
+let clicks = 0;
+
+function clickGame() {
+  openGame("👆 SUPER CLICKER");
+  clicks = 0;
+  showClicker();
+}
+
+function showClicker() {
+  content.innerHTML = `
+  <h2>YOUR SCORE: ${clicks}</h2>
+  <button style="font-size:35px;padding:35px"
+  onclick="addClick()">👆 TAP ME!</button>
+  <p>Keep tapping to get a high score!</p>
+  <button onclick="clicks=0;showClicker()">RESET</button>
+  `;
+}
+
+function addClick() {
+  clicks++;
+  showClicker();
+}
+
+// SPEED CHALLENGE
+
+let speedStart;
+let speedTimer;
+
+function speedGame() {
+  openGame("🏎️ SPEED CHALLENGE");
+
+  content.innerHTML = `
+  <h2>Test your reaction time!</h2>
+  <p id="speedMessage">Press START and wait for green!</p>
+  <button id="speedButton" onclick="startSpeed()">START</button>
+  <p class="result" id="speedResult"></p>
+  `;
+
+  speedTimer = null;
+}
+
+function startSpeed() {
+  clearTimeout(speedTimer);
+
+  let button = document.getElementById("speedButton");
+  let message = document.getElementById("speedMessage");
+  let result = document.getElementById("speedResult");
+
+  button.disabled = true;
+  button.innerText = "WAIT...";
+  button.style.background = "red";
+  message.innerText = "WAIT FOR GREEN!";
+
+  speedStart = 0;
+
+  speedTimer = setTimeout(() => {
+    button.disabled = false;
+    button.innerText = "TAP NOW!";
+    button.style.background = "green";
+    speedStart = performance.now();
+    button.onclick = finishSpeed;
+  },1500+Math.random()*3000);
+}
+
+function finishSpeed() {
+  if(!speedStart) return;
+
+  let time = Math.round(performance.now()-speedStart);
+
+  document.getElementById("speedResult").innerText =
+    "YOUR TIME: "+time+" ms!";
+
+  speedStart = 0;
+  clearTimeout(speedTimer);
+
+  let button = document.getElementById("speedButton");
+  button.innerText = "TRY AGAIN";
+  button.style.background = "#7955ff";
+  button.onclick = startSpeed;
+}
+
+// TARGET GAME
+
+let targetScore = 0;
+
+function targetGame() {
+  openGame("🎯 TARGET GAME");
+  targetScore = 0;
+  showTarget();
+}
+
+function showTarget() {
+  let x = 10+Math.random()*75;
+  let y = 10+Math.random()*65;
+
+  content.innerHTML = `
+  <h2>Hit the target!</h2>
+  <p>Score: ${targetScore}</p>
+  <div style="height:220px;position:relative;
+  background:#090d20;border-radius:15px;">
+    <button onclick="hitTarget()"
+    style="position:absolute;left:${x}%;top:${y}%;
+    transform:translate(-50%,-50%);
+    border-radius:50%;background:red;
+    width:55px;height:55px;padding:0;">
+    🎯
+    </button>
+  </div>
+  <button onclick="targetScore=0;showTarget()">RESET</button>
+  `;
+}
+
+function hitTarget() {
+  targetScore++;
+  showTarget();
+}
+
+// ROCK PAPER SCISSORS
+
+function rpsGame() {
+  openGame("🪨 ROCK PAPER SCISSORS");
+
+  content.innerHTML = `
+  <h2>Choose your move!</h2>
+  <button onclick="playRPS('Rock')">🪨 ROCK</button>
+  <button onclick="playRPS('Paper')">📄 PAPER</button>
+  <button onclick="playRPS('Scissors')">✂️ SCISSORS</button>
+  <p id="rpsResult" class="result"></p>
+  `;
+}
+
+function playRPS(player) {
+  let options = ["Rock","Paper","Scissors"];
+  let computer = options[Math.floor(Math.random()*3)];
+
+  let result;
+
+  if(player===computer) {
+    result = "DRAW!";
+  } else if(
+    (player==="Rock"&&computer==="Scissors")||
+    (player==="Paper"&&computer==="Rock")||
+    (player==="Scissors"&&computer==="Paper")
+  ) {
+    result = "🎉 YOU WIN!";
+  } else {
+    result = "COMPUTER WINS!";
+  }
+
+  document.getElementById("rpsResult").innerText =
+    "You: "+player+" | Computer: "+computer+" | "+result;
+}
+
+</script>
+
+</body>
+</html>
